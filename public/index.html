@@ -62,6 +62,7 @@
                   <label for="workflow-description">Description</label>
                   <textarea id="workflow-description" rows="2" placeholder="What should this workflow do?"></textarea>
                 </div>
+                <button type="button" class="text-button danger-text" id="delete-workflow" hidden>Delete workflow</button>
               </div>
             </details>
 
@@ -118,6 +119,31 @@
       </div>
     </main>
   </div>
+
+  <dialog class="workflow-dialog" id="switch-dialog" aria-labelledby="switch-title" aria-describedby="switch-message">
+    <div class="dialog-heading">
+      <span class="warning-marker" aria-hidden="true">!</span>
+      <h2 id="switch-title">Unsaved changes</h2>
+    </div>
+    <p id="switch-message"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" class="button" value="keep" autofocus>Keep editing</button>
+      <button type="submit" class="button danger-text" value="discard">Discard changes</button>
+      <button type="submit" class="button button-primary" value="save">Save and continue</button>
+    </form>
+  </dialog>
+
+  <dialog class="workflow-dialog" id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-message">
+    <div class="dialog-heading">
+      <span class="warning-marker" aria-hidden="true">!</span>
+      <h2 id="delete-title">Delete workflow?</h2>
+    </div>
+    <p id="delete-message"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" class="button" value="cancel" autofocus>Cancel</button>
+      <button type="submit" class="button button-danger" value="delete">Delete workflow</button>
+    </form>
+  </dialog>
 
   <template id="action-template">
     <li class="step-card action-card">

@@ -186,6 +186,21 @@ button:disabled { cursor: default; }
 
 .workflow-link[aria-current="true"] .workflow-symbol { background: #315140; color: #e3f1e4; }
 .workflow-link-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workflow-link .warning-marker { margin-left: auto; }
+
+.warning-marker {
+  display: grid;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fce8ed;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1;
+}
 
 .text-button {
   display: inline-flex;
@@ -268,6 +283,7 @@ h1 {
 .status-badge[data-state="success"] { background: #dff4eb; color: var(--success); }
 .status-badge[data-state="changed"] { background: #fff0d7; color: #78500d; }
 .status-badge[data-state="failed"] { background: #fce8ed; color: var(--danger); }
+#save-status[data-state="failed"]::before { width: auto; height: auto; background: none; content: "!"; }
 
 .workspace-body { max-width: 1390px; margin-inline: auto; padding: 26px clamp(20px, 3vw, 42px) 44px; }
 
@@ -291,6 +307,26 @@ h1 {
 .details-panel { padding-block: 12px; }
 .details-panel > summary { padding-block: 3px; color: #485348; font-size: 13px; font-weight: 680; cursor: pointer; }
 .details-fields { display: grid; gap: 13px; padding-top: 13px; }
+.details-fields > .danger-text { justify-self: start; }
+.danger-text { color: var(--danger); }
+.danger-text:hover { background: #fce8ed; }
+.button-danger { border-color: var(--danger); background: var(--danger); color: #fff; }
+.button-danger:hover { border-color: #8a1930; background: #8a1930; }
+
+.workflow-dialog {
+  width: min(460px, calc(100% - 28px));
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  box-shadow: 0 10px 36px #24292326;
+}
+
+.workflow-dialog::backdrop { background: #14241acc; }
+.dialog-heading { display: flex; align-items: center; gap: 9px; }
+.workflow-dialog > p { margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 
 h2 { font-size: 16px; font-weight: 740; letter-spacing: -.022em; line-height: 1.3; }
 h3 { font-size: 14px; font-weight: 720; letter-spacing: -.012em; line-height: 1.3; }
@@ -563,6 +599,7 @@ details[open] > summary.log-line::after { margin-top: 9px; transform: rotate(225
 @media (max-width: 440px) {
   .header-actions { width: 100%; }
   .header-actions .button { flex: 1; }
+  .dialog-actions { display: grid; justify-content: stretch; }
 }
 
 @media (max-width: 380px) {

@@ -25,6 +25,8 @@ node --test
 3. Replace the sample input with `{}` and test again. **Format text** opens with the missing `title` error and the input it received. The remaining actions are marked skipped. Select **Reset sample** to restore the demo payload.
 4. Refresh the page to reopen the saved workflow.
 
+When you try to leave a workflow with unsaved edits, FlowState marks it and asks whether to save, discard, or keep editing. To remove a saved workflow, open **Workflow details**, choose **Delete workflow**, and confirm the name.
+
 ## Prototype scope
 
 The **New sample record** trigger simulates an event with a `record` object in the test input. **Format text** updates the note passed to the next step. Task creation and notifications report simulated results and forward the current note unchanged. Workflow definitions persist in this browser, and the test input and latest run stay in memory while the page is open. The runner uses built-in actions exclusively and needs no accounts, credentials, or network calls.

@@ -10,6 +10,11 @@ const ui = {
   list: byId("workflow-list"),
   saveStatus: byId("save-status"),
   saveError: byId("save-error"),
+  switchDialog: byId("switch-dialog"),
+  switchMessage: byId("switch-message"),
+  deleteButton: byId("delete-workflow"),
+  deleteDialog: byId("delete-dialog"),
+  deleteMessage: byId("delete-message"),
   trigger: byId("trigger-type"),
   actionList: byId("action-list"),
   actionMenu: byId("add-action"),
@@ -29,6 +34,7 @@ const ui = {
 let savedWorkflows = [];
 let draft;
 let initialDraft;
+let switchBlocked = false;
 const samples = new Map();
 
 function newWorkflow(example = false) {
@@ -67,14 +73,22 @@ function hasUnsavedEdits() {
 function updateHeader() {
   const name = draft.name.trim() || "Untitled workflow";
   const isSaved = savedWorkflows.some((item) => item.id === draft.id);
-  const changed = isSaved && hasUnsavedEdits();
+  const changed = hasUnsavedEdits();
+  if (!changed) switchBlocked = false;
   const label = changed ? "Unsaved changes" : isSaved ? "Saved" : "Draft";
 
   ui.title.textContent = name;
-  const activeLinkName = ui.list.querySelector('[aria-current="true"] .workflow-link-name');
-  if (activeLinkName) activeLinkName.textContent = name;
+  const activeLink = ui.list.querySelector('[aria-current="true"]');
+  activeLink.querySelector(".workflow-link-name").textContent = name;
+  activeLink.querySelector(".warning-marker").hidden = !switchBlocked;
+  if (changed) {
+    activeLink.setAttribute("aria-describedby", "save-status");
+  } else {
+    activeLink.removeAttribute("aria-describedby");
+  }
   if (ui.saveStatus.textContent !== label) ui.saveStatus.textContent = label;
-  ui.saveStatus.dataset.state = changed ? "changed" : isSaved ? "success" : "";
+  ui.saveStatus.dataset.state = switchBlocked ? "failed" : changed ? "changed" : isSaved ? "success" : "";
+  ui.deleteButton.hidden = !isSaved;
 }
 
 function updateDraft() {
@@ -87,8 +101,21 @@ function markTestStale() {
   if (!ui.runStatus.hidden) ui.runStale.hidden = false;
 }
 
-function confirmSwitch() {
-  return !hasUnsavedEdits() || window.confirm("Discard unsaved changes to this workflow?");
+function requestSwitch(openNext) {
+  if (!hasUnsavedEdits()) {
+    openNext();
+    return;
+  }
+
+  switchBlocked = true;
+  updateHeader();
+  ui.switchMessage.textContent = `Save your edits to “${ui.title.textContent}” before opening another workflow.`;
+  ui.switchDialog.returnValue = "";
+  ui.switchDialog.addEventListener("close", () => {
+    const choice = ui.switchDialog.returnValue;
+    if (choice === "discard" || (choice === "save" && saveWorkflow())) openNext();
+  }, { once: true });
+  ui.switchDialog.showModal();
 }
 
 function renderWorkflowList() {
@@ -107,12 +134,19 @@ function renderWorkflowList() {
     const name = document.createElement("span");
     name.className = "workflow-link-name";
     name.textContent = workflow.name.trim() || "Untitled workflow";
-    button.append(icon, name);
+    const marker = document.createElement("span");
+    marker.className = "warning-marker";
+    marker.textContent = "!";
+    marker.setAttribute("aria-hidden", "true");
+    marker.hidden = true;
+    button.append(icon, name, marker);
 
     button.addEventListener("click", () => {
-      if (active || !confirmSwitch()) return;
-      openWorkflow(workflow);
-      ui.list.querySelector('[aria-current="true"]').focus();
+      if (active) return;
+      requestSwitch(() => {
+        openWorkflow(workflow);
+        ui.list.querySelector('[aria-current="true"]').focus();
+      });
     });
     item.append(button);
     return item;
@@ -238,19 +272,19 @@ function saveWorkflow() {
     ui.name.setAttribute("aria-invalid", "true");
     setSaveError("Enter a name before saving the workflow.");
     ui.name.focus();
-    return;
+    return false;
   }
   if (draft.steps.length === 0) {
     setSaveError("Add at least one action before saving the workflow.");
     ui.actionMenu.querySelector("summary").focus();
-    return;
+    return false;
   }
   for (const [index, step] of draft.steps.entries()) {
     const error = actionError(step);
     if (!error) continue;
     setSaveError(`Action ${index + 1}: ${error}`);
     byId(`step-${step.id}`).querySelector(".action-fields :is(input, select)").focus();
-    return;
+    return false;
   }
 
   const updated = { ...structuredClone(draft), name };
@@ -260,7 +294,7 @@ function saveWorkflow() {
     savedWorkflows = workflows;
   } catch {
     setSaveError("Could not save to this browser's storage. Your edits are still open.");
-    return;
+    return false;
   }
 
   draft.name = name;
@@ -269,6 +303,38 @@ function saveWorkflow() {
   renderWorkflowList();
   setSaveError("");
   updateHeader();
+  return true;
+}
+
+function deleteWorkflow() {
+  const saved = savedWorkflows.find((item) => item.id === draft.id);
+  if (!saved) return;
+  const message = `“${saved.name}” will be removed from this browser.`;
+  ui.deleteMessage.textContent = hasUnsavedEdits() ? `${message} Unsaved edits will also be lost.` : message;
+  ui.deleteDialog.returnValue = "";
+  ui.deleteDialog.showModal();
+}
+
+function removeSavedWorkflow() {
+  if (ui.deleteDialog.returnValue !== "delete") return;
+
+  try {
+    const remaining = readWorkflows().filter((workflow) => workflow.id !== draft.id);
+    localStorage.setItem(storageKey, JSON.stringify(remaining));
+    savedWorkflows = remaining;
+  } catch {
+    setSaveError("Could not delete this workflow from browser storage.");
+    ui.saveError.scrollIntoView({ block: "center" });
+    return;
+  }
+
+  const next = savedWorkflows[0];
+  openWorkflow(next ?? newWorkflow());
+  if (next) {
+    ui.list.querySelector('[aria-current="true"]').focus();
+  } else {
+    ui.name.focus();
+  }
 }
 
 const logStates = {
@@ -348,15 +414,19 @@ ui.trigger.addEventListener("change", () => {
   updateDraft();
 });
 byId("new-workflow").addEventListener("click", () => {
-  if (!confirmSwitch()) return;
-  openWorkflow(newWorkflow());
-  ui.name.focus();
+  requestSwitch(() => {
+    openWorkflow(newWorkflow());
+    ui.name.focus();
+  });
 });
 byId("load-example").addEventListener("click", () => {
-  if (!confirmSwitch()) return;
-  openWorkflow(newWorkflow(true));
-  ui.details.querySelector("summary").focus();
+  requestSwitch(() => {
+    openWorkflow(newWorkflow(true));
+    ui.details.querySelector("summary").focus();
+  });
 });
+ui.deleteButton.addEventListener("click", deleteWorkflow);
+ui.deleteDialog.addEventListener("close", removeSavedWorkflow);
 ui.sample.addEventListener("input", markTestStale);
 byId("reset-sample").addEventListener("click", () => {
   if (ui.sample.value !== exampleInput(draft.triggerType)) markTestStale();
@@ -375,10 +445,12 @@ byId("run-workflow").addEventListener("click", () => {
 });
 
 let loadError = "";
+let firstVisit = true;
 try {
   savedWorkflows = readWorkflows();
+  firstVisit = localStorage.getItem(storageKey) === null;
 } catch {
   loadError = "Saved workflows could not be loaded from this browser.";
 }
-openWorkflow(savedWorkflows[0] ?? newWorkflow(true));
+openWorkflow(savedWorkflows[0] ?? newWorkflow(firstVisit));
 setSaveError(loadError);
