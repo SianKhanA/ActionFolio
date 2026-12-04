@@ -24,8 +24,8 @@
       <nav class="workflow-nav" aria-labelledby="workflows-heading">
         <h2 id="workflows-heading">Workflows</h2>
         <ul id="workflow-list"></ul>
-        <button type="button" class="text-button example-button" id="load-example">
-          <span aria-hidden="true">↻</span> Load example
+        <button type="button" class="text-button load-draft-button" id="load-draft">
+          <span aria-hidden="true">↻</span> Load draft
         </button>
       </nav>
 
@@ -171,13 +171,15 @@
   <template id="action-template">
     <li class="step-card action-card">
       <div class="step-header">
-        <span class="step-icon" aria-hidden="true"></span>
-        <h3 class="step-title"></h3>
-        <div class="step-controls">
-          <button type="button" class="icon-button" data-action="up" title="Move up">↑</button>
-          <button type="button" class="icon-button" data-action="down" title="Move down">↓</button>
-          <button type="button" class="icon-button remove-step" data-action="remove" title="Remove action">×</button>
+        <div class="step-order">
+          <span class="step-icon" aria-hidden="true"></span>
+          <div class="step-controls">
+            <button type="button" class="icon-button" data-action="up" title="Move up">↑</button>
+            <button type="button" class="icon-button" data-action="down" title="Move down">↓</button>
+          </div>
         </div>
+        <h3 class="step-title"></h3>
+        <button type="button" class="icon-button remove-step" data-action="remove" title="Remove action">×</button>
       </div>
       <div class="action-fields"></div>
     </li>

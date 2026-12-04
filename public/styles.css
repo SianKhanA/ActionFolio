@@ -217,9 +217,9 @@ button:disabled { cursor: default; }
 }
 
 .text-button:hover { background: var(--accent-light); }
-.example-button { justify-self: start; padding-left: 10px; color: var(--muted); }
-.example-button:hover { background: #e9e4da; }
-.example-button span { font-size: 17px; line-height: 1; }
+.load-draft-button { justify-self: start; padding-left: 10px; color: var(--muted); }
+.load-draft-button:hover { background: #e9e4da; }
+.load-draft-button span { font-size: 17px; line-height: 1; }
 
 .storage-note {
   margin-top: auto;
@@ -411,7 +411,9 @@ h3 { font-size: 14px; font-weight: 720; letter-spacing: -.012em; line-height: 1.
   line-height: 1;
 }
 
-.step-controls { display: flex; flex-shrink: 0; gap: 2px; }
+.step-order { display: flex; flex-shrink: 0; align-items: center; gap: 4px; }
+.step-controls { display: flex; }
+.step-controls .icon-button { width: 26px; height: 28px; font-size: 15px; }
 
 .icon-button {
   display: grid;
@@ -613,7 +615,7 @@ details[open] > summary.log-line::after { margin-top: 9px; transform: rotate(225
   .workflow-nav h2 { grid-column: 1 / -1; padding-inline: 4px; }
   #workflow-list { display: flex; overflow-x: auto; padding: 4px; }
   #workflow-list li { flex: 0 0 auto; max-width: 170px; }
-  .example-button { align-self: center; }
+  .load-draft-button { align-self: center; }
   .storage-note { display: none; }
   .workspace-header { min-height: 0; flex-wrap: wrap; padding: 13px 16px; }
   .workspace-heading { width: 100%; }

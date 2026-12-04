@@ -1,6 +1,7 @@
 import { actionError, actions, createStep, exampleInput, runWorkflow, triggers } from "./workflow.mjs";
 
 const storageKey = "flowstate.workflows.v1";
+const starterId = "note-to-task-draft";
 const byId = (id) => document.getElementById(id);
 const ui = {
   title: byId("workflow-title"),
@@ -40,19 +41,34 @@ const ui = {
 };
 
 let savedWorkflows = [];
+let starterDraft;
 let draft;
 let initialDraft;
 let switchBlocked = false;
 const samples = new Map();
 
-function newWorkflow(example = false) {
+function newWorkflow() {
   return {
     id: crypto.randomUUID(),
-    name: example ? "Note to task" : "",
-    description: example ? "Clean up a note title, turn it into a task, and show a confirmation." : "",
+    name: "",
+    description: "",
     triggerType: "manual",
-    steps: example ? [createStep("formatText"), createStep("createTask"), createStep("notify")] : [],
+    steps: [],
   };
+}
+
+function loadStarterDraft() {
+  const saved = savedWorkflows.find((workflow) => workflow.id === starterId);
+  if (saved) return saved;
+
+  starterDraft ??= {
+    id: starterId,
+    name: "Note to task",
+    description: "Clean up a note title, turn it into a task, and show a confirmation.",
+    triggerType: "manual",
+    steps: [createStep("formatText"), createStep("createTask"), createStep("notify")],
+  };
+  return starterDraft;
 }
 
 function readWorkflows() {
@@ -129,7 +145,13 @@ function requestSwitch(openNext) {
 }
 
 function renderWorkflowList() {
-  const items = savedWorkflows.some((item) => item.id === draft.id) ? savedWorkflows : [draft, ...savedWorkflows];
+  const items = [...savedWorkflows];
+  if (starterDraft && !items.some((workflow) => workflow.id === starterId)) {
+    items.push(starterDraft);
+  }
+  if (!items.some((workflow) => workflow.id === draft.id)) {
+    items.unshift(draft);
+  }
   ui.list.replaceChildren(...items.map((workflow) => {
     const item = document.createElement("li");
     const button = document.createElement("button");
@@ -217,7 +239,7 @@ function renderActions() {
     const remove = card.querySelector('[data-action="remove"]');
     up.disabled = index === 0;
     down.disabled = index === draft.steps.length - 1;
-    const stepLabel = `${action.label} at position ${index + 1}`;
+    const stepLabel = `${action.label} at step ${index + 2}`;
     up.setAttribute("aria-label", `Move ${stepLabel} up`);
     down.setAttribute("aria-label", `Move ${stepLabel} down`);
     remove.setAttribute("aria-label", `Remove ${stepLabel}`);
@@ -371,7 +393,8 @@ function removeSavedWorkflow() {
     return;
   }
 
-  const next = savedWorkflows[0];
+  if (draft.id === starterId) starterDraft = undefined;
+  const next = savedWorkflows[0] ?? starterDraft;
   openWorkflow(next ?? newWorkflow());
   if (next) {
     ui.list.querySelector('[aria-current="true"]').focus();
@@ -462,9 +485,10 @@ byId("new-workflow").addEventListener("click", () => {
     ui.name.focus();
   });
 });
-byId("load-example").addEventListener("click", () => {
+byId("load-draft").addEventListener("click", () => {
+  if (draft.id === starterId) return;
   requestSwitch(() => {
-    openWorkflow(newWorkflow(true));
+    openWorkflow(loadStarterDraft());
     ui.details.querySelector("summary").focus();
   });
 });
@@ -507,5 +531,5 @@ try {
 } catch {
   loadError = "Saved workflows could not be loaded from this browser.";
 }
-openWorkflow(savedWorkflows[0] ?? newWorkflow(firstVisit));
+openWorkflow(savedWorkflows[0] ?? (firstVisit ? loadStarterDraft() : newWorkflow()));
 setSaveError(loadError);

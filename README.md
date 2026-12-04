@@ -24,12 +24,12 @@ Import [SianKhanA/FlowState](https://github.com/SianKhanA/FlowState) from GitHub
 
 ## One-minute demo
 
-1. Open FlowState or select **Load example**. The **Note to task** workflow has a manual trigger and three actions, **Format text**, **Create task**, and **Show notification**.
+1. Open FlowState or select **Load draft**. The **Note to task** workflow has a manual trigger and three actions, **Format text**, **Create task**, and **Show notification**.
 2. Save the workflow and select **Test run**. Expand **Format text** to compare the original note with the formatted note. Expand **Create task** to see the note it received and the task it produced.
 3. Clear the sample **Title** and test again. **Format text** opens with the missing `title` error and the input it received. The remaining actions are marked skipped. Select **Reset sample** to restore the demo payload. Use **JSON** to edit the raw input or test a different payload shape.
 4. Refresh the page to reopen the saved workflow.
 
-When you try to leave a workflow with unsaved edits, FlowState marks it and asks whether to save, discard, or keep editing. To remove a saved workflow, open **Workflow details**, choose **Delete workflow**, and confirm the name.
+**New workflow** opens a blank workflow alongside the starter draft. Use the arrows beside an action's step number to change its order. When you try to leave a workflow with unsaved edits, FlowState marks it and asks whether to save, discard, or keep editing. To remove a saved workflow, open **Workflow details**, choose **Delete workflow**, and confirm the name.
 
 ## Prototype scope
 
