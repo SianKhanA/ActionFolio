@@ -29,11 +29,13 @@ Import [SianKhanA/FlowState](https://github.com/SianKhanA/FlowState) from GitHub
 3. Clear the sample **Title** and test again. **Format text** opens with the missing `title` error and the input it received. The remaining actions are marked skipped. Select **Reset sample** to restore the demo payload. Use **JSON** to edit the raw input or test a different payload shape.
 4. Refresh the page to reopen the saved workflow.
 
-**New workflow** opens a blank workflow alongside the starter draft. Use the arrows beside an action's step number to change its order. When you try to leave a workflow with unsaved edits, FlowState marks it and asks whether to save, discard, or keep editing. To remove a saved workflow, open **Workflow details**, choose **Delete workflow**, and confirm the name.
+**New workflow** opens a blank workflow alongside the starter draft. Use the arrows beside an action's step number to change its order. When you try to leave a workflow with unsaved edits, FlowState marks it and asks whether to save, discard, or keep editing. To remove a saved workflow, choose **Delete workflow** beside **Save workflow** and confirm the name.
 
 ## Prototype scope
 
-The **New sample record** trigger simulates an event with a `record` object in the test input. **Format text** updates the note passed to the next step. Task creation and notifications report simulated results and forward the current note unchanged. Workflow definitions persist in this browser, and the test input and latest run stay in memory while the page is open. The runner uses built-in actions exclusively and needs no accounts, credentials, or network calls.
+Both triggers start when you click **Test run**. **Manual run** passes the sample note straight to the actions. **New sample record** simulates a record arriving from another app and passes the note from the input's `record` object to the actions.
+
+**Format text** updates the note passed to the next step. Task creation and notifications report simulated results and forward the current note unchanged. Workflow definitions persist in this browser, and the test input and latest run stay in memory while the page is open. The runner uses built-in actions exclusively and needs no accounts, credentials, or network calls.
 
 The node canvas, conditional branches, and JSON import and export are optional stretch goals for later iterations.
 

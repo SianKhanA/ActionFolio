@@ -315,7 +315,6 @@ h1 {
 .details-panel { padding: 0 0 11px; border-bottom: 1px solid var(--border); }
 .details-panel > summary { padding-block: 3px; color: var(--muted); font-size: 13px; font-weight: 680; cursor: pointer; }
 .details-fields { display: grid; gap: 13px; padding: 13px 0 5px; }
-.details-fields > .danger-text { justify-self: start; }
 .danger-text { color: var(--danger); }
 .danger-text:hover { background: #fce8ed; }
 .button-danger { border-color: var(--danger); background: var(--danger); color: #fff; }
@@ -624,8 +623,9 @@ details[open] > summary.log-line::after { margin-top: 9px; transform: rotate(225
 }
 
 @media (max-width: 440px) {
-  .header-actions { width: 100%; }
-  .header-actions .button { flex: 1; }
+  .header-actions { width: 100%; flex-wrap: wrap; }
+  .header-actions .button { flex: 1; padding-inline: 10px; }
+  .delete-workflow-suffix { display: none; }
   .dialog-actions { display: grid; justify-content: stretch; }
 }
 
