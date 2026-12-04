@@ -5,11 +5,16 @@ import { createStep, exampleInput, runWorkflow } from "../public/workflow.mjs";
 test("runs three actions in order and preserves the original input log", () => {
   const steps = [createStep("formatText"), createStep("createTask"), createStep("notify")];
   steps[1].config.priority = "high";
-  const result = runWorkflow({ triggerType: "manual", steps }, exampleInput("manual"));
+  const source = exampleInput("manual");
+  const result = runWorkflow({ triggerType: "manual", steps }, source);
 
   assert.equal(result.status, "succeeded");
   assert.deepEqual(result.logs.map(({ label }) => label), ["Manual run", "Format text", "Create task", "Show notification"]);
   assert.equal(result.logs[0].output.title, "  plan the hackathon demo  ");
+  assert.equal(result.logs[0].input, source);
+  assert.deepEqual(result.logs[1].input, result.logs[0].output);
+  assert.deepEqual(result.logs[2].input, result.logs[1].output);
+  assert.equal(result.logs[1].output.description, result.logs[1].input.description);
   assert.deepEqual(result.logs[2].output.task, {
     title: "Plan The Hackathon Demo",
     description: "Draft a short walkthrough of the prototype.",
@@ -40,7 +45,10 @@ test("reports malformed JSON and input with the wrong trigger shape", () => {
     const result = runWorkflow({ triggerType: trigger, steps }, source);
     assert.equal(result.status, "failed");
     assert.match(result.logs[0].message, expected);
+    assert.equal(result.logs[0].input, source);
+    assert.equal(result.logs[0].output, undefined);
     assert.equal(result.logs[1].status, "skipped");
+    assert.equal(result.logs[1].input, undefined);
   }
 });
 
@@ -52,6 +60,8 @@ test("halts on missing input or invalid action configuration and can run again",
   const missing = runWorkflow(workflow, "{}");
   assert.deepEqual(missing.logs.map(({ status }) => status), ["succeeded", "failed", "skipped", "skipped"]);
   assert.match(missing.logs[1].message, /title/);
+  assert.deepEqual(missing.logs[1].input, {});
+  assert.equal(missing.logs[1].output, undefined);
 
   task.config.priority = "urgent";
   const invalid = runWorkflow(workflow, '{"title":"a note"}');

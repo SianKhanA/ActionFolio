@@ -6,6 +6,7 @@ const ui = {
   title: byId("workflow-title"),
   name: byId("workflow-name"),
   description: byId("workflow-description"),
+  details: byId("workflow-details"),
   list: byId("workflow-list"),
   saveStatus: byId("save-status"),
   saveError: byId("save-error"),
@@ -14,13 +15,13 @@ const ui = {
   actionMenu: byId("add-action"),
   actionOptions: byId("action-options"),
   actionTemplate: byId("action-template"),
-  stepCount: byId("step-count"),
   sample: byId("sample-input"),
   sampleHint: byId("sample-hint"),
   logHeading: byId("log-heading"),
   logEmpty: byId("log-empty"),
   runStatus: byId("run-status"),
   runSummary: byId("run-summary"),
+  runStale: byId("run-stale"),
   logList: byId("log-list"),
   logTemplate: byId("log-template"),
 };
@@ -79,6 +80,11 @@ function updateHeader() {
 function updateDraft() {
   setSaveError("");
   updateHeader();
+  markTestStale();
+}
+
+function markTestStale() {
+  if (!ui.runStatus.hidden) ui.runStale.hidden = false;
 }
 
 function confirmSwitch() {
@@ -157,7 +163,9 @@ function renderActions() {
     const action = actions[step.actionType];
     const card = ui.actionTemplate.content.firstElementChild.cloneNode(true);
     card.id = `step-${step.id}`;
-    card.querySelector(".step-icon").replaceWith(actionIcon(action));
+    const icon = actionIcon(action);
+    icon.textContent = index + 2;
+    card.querySelector(".step-icon").replaceWith(icon);
     card.querySelector(".step-title").textContent = action.label;
 
     const up = card.querySelector('[data-action="up"]');
@@ -187,7 +195,6 @@ function renderActions() {
     card.querySelector(".action-fields").append(...fields);
     return card;
   }));
-  ui.stepCount.textContent = `${draft.steps.length} ${draft.steps.length === 1 ? "action" : "actions"}`;
 }
 
 function moveAction(index, offset) {
@@ -213,6 +220,7 @@ function openWorkflow(workflow) {
   ui.name.value = draft.name;
   ui.name.removeAttribute("aria-invalid");
   ui.description.value = draft.description;
+  ui.details.open = !draft.name;
   ui.trigger.value = draft.triggerType;
   ui.actionMenu.open = false;
   renderWorkflowList();
@@ -226,6 +234,7 @@ function openWorkflow(workflow) {
 function saveWorkflow() {
   const name = draft.name.trim();
   if (!name) {
+    ui.details.open = true;
     ui.name.setAttribute("aria-invalid", "true");
     setSaveError("Enter a name before saving the workflow.");
     ui.name.focus();
@@ -258,7 +267,8 @@ function saveWorkflow() {
   ui.name.value = name;
   initialDraft = JSON.stringify(draft);
   renderWorkflowList();
-  updateDraft();
+  setSaveError("");
+  updateHeader();
 }
 
 const logStates = {
@@ -276,17 +286,14 @@ function renderLog(log, index) {
   item.querySelector(".log-state").textContent = state.label;
   item.querySelector(".log-message").textContent = log.message;
 
-  if (log.output !== undefined) {
-    const line = item.querySelector(".log-line");
-    const details = document.createElement("details");
-    const summary = document.createElement("summary");
-    summary.className = line.className;
-    summary.append(...line.childNodes);
-    const output = document.createElement("pre");
-    output.className = "log-output";
-    output.textContent = JSON.stringify(log.output, null, 2);
-    details.append(summary, output);
-    item.replaceChildren(details);
+  item.querySelector("details").open = log.status === "failed";
+  for (const key of ["input", "output"]) {
+    const value = log[key];
+    const pre = item.querySelector(`[data-payload="${key}"]`);
+    pre.hidden = value === undefined;
+    item.querySelector(`[data-empty="${key}"]`).hidden = !pre.hidden;
+    pre.textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+    if (value === "") pre.setAttribute("aria-label", "Empty input");
   }
   return item;
 }
@@ -294,6 +301,7 @@ function renderLog(log, index) {
 function renderRun(run) {
   ui.logEmpty.hidden = Boolean(run);
   ui.runStatus.hidden = !run;
+  ui.runStale.hidden = true;
   if (!run) {
     ui.runSummary.textContent = "";
     ui.logList.replaceChildren();
@@ -347,9 +355,11 @@ byId("new-workflow").addEventListener("click", () => {
 byId("load-example").addEventListener("click", () => {
   if (!confirmSwitch()) return;
   openWorkflow(newWorkflow(true));
-  ui.name.focus();
+  ui.details.querySelector("summary").focus();
 });
+ui.sample.addEventListener("input", markTestStale);
 byId("reset-sample").addEventListener("click", () => {
+  if (ui.sample.value !== exampleInput(draft.triggerType)) markTestStale();
   ui.sample.value = exampleInput(draft.triggerType);
 });
 byId("save-workflow").addEventListener("click", saveWorkflow);

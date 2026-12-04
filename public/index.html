@@ -41,7 +41,7 @@
         <div class="header-actions">
           <button type="button" class="button" id="save-workflow">Save workflow</button>
           <button type="button" class="button button-primary" id="run-workflow">
-            <span class="play-icon" aria-hidden="true"></span> Run workflow
+            <span class="play-icon" aria-hidden="true"></span> Test run
           </button>
         </div>
       </header>
@@ -51,29 +51,30 @@
 
         <div class="workspace-grid">
           <div class="builder">
-            <section class="panel details-panel" aria-labelledby="details-heading">
-              <h2 id="details-heading">Workflow details</h2>
-              <div class="field">
-                <label for="workflow-name">Name</label>
-                <input id="workflow-name" type="text" placeholder="e.g. Note to task" autocomplete="off" required>
+            <details class="panel details-panel" id="workflow-details">
+              <summary>Workflow details</summary>
+              <div class="details-fields">
+                <div class="field">
+                  <label for="workflow-name">Name</label>
+                  <input id="workflow-name" type="text" placeholder="e.g. Note to task" autocomplete="off" required>
+                </div>
+                <div class="field">
+                  <label for="workflow-description">Description</label>
+                  <textarea id="workflow-description" rows="2" placeholder="What should this workflow do?"></textarea>
+                </div>
               </div>
-              <div class="field">
-                <label for="workflow-description">Description</label>
-                <textarea id="workflow-description" rows="2" placeholder="What should this workflow do?"></textarea>
-              </div>
-            </section>
+            </details>
 
             <section class="steps-section" aria-labelledby="steps-heading">
               <div class="section-heading">
                 <h2 id="steps-heading">Workflow steps</h2>
-                <span class="count-label" id="step-count"></span>
               </div>
               <ol class="step-list">
                 <li class="step-card trigger-card">
                   <div class="step-header">
-                    <span class="step-icon tone-blue" aria-hidden="true">↯</span>
+                    <span class="step-icon tone-blue" aria-hidden="true">1</span>
                     <div class="trigger-field field">
-                      <label for="trigger-type">Trigger</label>
+                      <label for="trigger-type">Starts with</label>
                       <select id="trigger-type"></select>
                     </div>
                   </div>
@@ -102,15 +103,14 @@
 
             <section class="panel log-panel" aria-labelledby="log-heading">
               <div class="section-heading">
-                <h2 id="log-heading" tabindex="-1">Execution log</h2>
+                <h2 id="log-heading" tabindex="-1">Test results</h2>
                 <span class="status-badge" id="run-status" hidden></span>
               </div>
               <div class="log-empty" id="log-empty">
-                <span class="empty-icon" aria-hidden="true"><i></i><i></i><i></i></span>
-                <strong>No runs yet</strong>
-                <p>Run the workflow to inspect the result of each step.</p>
+                <p>Run a test to see what each step receives and returns.</p>
               </div>
               <p class="run-summary" id="run-summary" role="status"></p>
+              <p class="run-summary" id="run-stale" hidden>Run again to test your changes.</p>
               <ol class="log-list" id="log-list"></ol>
             </section>
           </div>
@@ -136,14 +136,30 @@
 
   <template id="log-template">
     <li class="log-item">
-      <div class="log-line">
-        <span class="log-icon" aria-hidden="true"></span>
-        <span class="log-copy">
-          <strong class="log-title"></strong>
-          <span class="sr-only log-state"></span>
-          <span class="log-message"></span>
-        </span>
-      </div>
+      <details>
+        <summary class="log-line">
+          <span class="log-copy">
+            <strong class="log-title"></strong>
+            <span class="log-message"></span>
+          </span>
+          <span class="log-badge">
+            <span class="log-icon" aria-hidden="true"></span>
+            <span class="log-state"></span>
+          </span>
+        </summary>
+        <div class="log-payloads">
+          <div>
+            <h3>Input</h3>
+            <pre class="log-output" data-payload="input"></pre>
+            <p class="payload-empty" data-empty="input">This step received no input.</p>
+          </div>
+          <div>
+            <h3>Output</h3>
+            <pre class="log-output" data-payload="output"></pre>
+            <p class="payload-empty" data-empty="output">This step produced no output.</p>
+          </div>
+        </div>
+      </details>
     </li>
   </template>
 </body>

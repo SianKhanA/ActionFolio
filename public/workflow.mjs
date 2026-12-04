@@ -38,8 +38,9 @@ export const actions = {
     execute(data, config) {
       const { field, transform } = config;
       const value = requireText(data, field);
-      data[field] = textTransforms[transform].apply(value);
-      return { message: `Updated the ${field} to “${data[field]}”.`, output: { [field]: data[field] } };
+      const formatted = textTransforms[transform].apply(value);
+      const output = { ...data, [field]: formatted };
+      return { message: `Updated the ${field} to “${formatted}”.`, output, nextData: output };
     },
   },
   createTask: {
@@ -135,11 +136,12 @@ export function runWorkflow(workflow, source) {
   const stages = [
     {
       label: trigger?.label ?? "Trigger",
+      input: () => source,
       execute() {
         if (!trigger) throw new Error("Choose a supported trigger.");
         if (workflow.steps.length === 0) throw new Error("Add at least one action before running.");
         const input = parseInput(source, workflow.triggerType);
-        data = { ...input };
+        data = input;
         return {
           message: workflow.triggerType === "sampleRecord" ? "Received the sample record." : "Received the sample input.",
           output: input,
@@ -148,6 +150,7 @@ export function runWorkflow(workflow, source) {
     },
     ...workflow.steps.map((step) => ({
       label: Object.hasOwn(actions, step.actionType) ? actions[step.actionType].label : "Action",
+      input: () => data,
       execute() {
         const error = actionError(step);
         if (error) throw new Error(error);
@@ -157,14 +160,17 @@ export function runWorkflow(workflow, source) {
   ];
 
   let failed = false;
-  const logs = stages.map(({ label, execute }) => {
+  const logs = stages.map(({ label, input, execute }) => {
     if (failed) return { label, status: "skipped", message: "An earlier step failed." };
 
+    const received = input();
     try {
-      return { label, status: "succeeded", ...execute() };
+      const { nextData, ...result } = execute();
+      data = nextData ?? data;
+      return { label, status: "succeeded", input: received, ...result };
     } catch (error) {
       failed = true;
-      return { label, status: "failed", message: error.message };
+      return { label, status: "failed", input: received, message: error.message };
     }
   });
   return { status: failed ? "failed" : "succeeded", logs };
