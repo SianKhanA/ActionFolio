@@ -4,6 +4,7 @@ const storageKey = "flowstate.workflows.v1";
 const byId = (id) => document.getElementById(id);
 const ui = {
   title: byId("workflow-title"),
+  summary: byId("workflow-summary"),
   name: byId("workflow-name"),
   description: byId("workflow-description"),
   details: byId("workflow-details"),
@@ -22,6 +23,13 @@ const ui = {
   actionTemplate: byId("action-template"),
   sample: byId("sample-input"),
   sampleHint: byId("sample-hint"),
+  sampleFields: byId("sample-fields"),
+  sampleTitle: byId("sample-title"),
+  sampleDescription: byId("sample-description"),
+  sampleJson: byId("sample-json"),
+  sampleFieldsMode: byId("sample-fields-mode"),
+  sampleJsonMode: byId("sample-json-mode"),
+  sampleFeedback: byId("sample-feedback"),
   logHeading: byId("log-heading"),
   logEmpty: byId("log-empty"),
   runStatus: byId("run-status"),
@@ -78,6 +86,8 @@ function updateHeader() {
   const label = changed ? "Unsaved changes" : isSaved ? "Saved" : "Draft";
 
   ui.title.textContent = name;
+  ui.summary.textContent = draft.description.trim();
+  ui.summary.hidden = !ui.summary.textContent;
   const activeLink = ui.list.querySelector('[aria-current="true"]');
   activeLink.querySelector(".workflow-link-name").textContent = name;
   activeLink.querySelector(".warning-marker").hidden = !switchBlocked;
@@ -161,7 +171,7 @@ function fillOptions(select, choices) {
 
 function actionIcon(action) {
   const icon = document.createElement("span");
-  icon.className = `step-icon tone-${action.tone}`;
+  icon.className = "step-icon";
   icon.setAttribute("aria-hidden", "true");
   icon.textContent = action.icon;
   return icon;
@@ -242,9 +252,42 @@ function moveAction(index, offset) {
   (preferred.disabled ? controls.querySelector("button:not(:disabled)") : preferred).focus();
 }
 
-function showSample() {
+function readSampleNote() {
+  let payload;
+  try {
+    payload = JSON.parse(ui.sample.value);
+  } catch {
+    return null;
+  }
+
+  const note = draft.triggerType === "sampleRecord" ? payload?.record : payload;
+  if (!note || typeof note !== "object" || Array.isArray(note)) return null;
+  if (["title", "description"].some((key) => Object.hasOwn(note, key) && typeof note[key] !== "string")) return null;
+  return { payload, note };
+}
+
+function showSampleMode(mode) {
+  const sample = mode === "fields" ? readSampleNote() : null;
+  const usingFields = sample !== null;
+  ui.sampleFields.hidden = !usingFields;
+  ui.sampleJson.hidden = usingFields;
+  ui.sampleFieldsMode.setAttribute("aria-pressed", String(usingFields));
+  ui.sampleJsonMode.setAttribute("aria-pressed", String(!usingFields));
+  ui.sampleFeedback.hidden = mode === "json" || usingFields;
+  ui.sampleFeedback.textContent = ui.sampleFeedback.hidden
+    ? ""
+    : "Use valid JSON with text for the title and optional description to switch back to Fields.";
+
+  if (sample) {
+    ui.sampleTitle.value = sample.note.title ?? "";
+    ui.sampleDescription.value = sample.note.description ?? "";
+  }
+}
+
+function showSample(mode = ui.sampleFields.hidden ? "json" : "fields") {
   ui.sampleHint.textContent = triggers[draft.triggerType].hint;
   ui.sample.value = samples.get(draft.triggerType) ?? exampleInput(draft.triggerType);
+  showSampleMode(mode);
 }
 
 function openWorkflow(workflow) {
@@ -261,7 +304,7 @@ function openWorkflow(workflow) {
   updateHeader();
   setSaveError("");
   renderActions();
-  showSample();
+  showSample("fields");
   renderRun(null);
 }
 
@@ -427,10 +470,22 @@ byId("load-example").addEventListener("click", () => {
 });
 ui.deleteButton.addEventListener("click", deleteWorkflow);
 ui.deleteDialog.addEventListener("close", removeSavedWorkflow);
+ui.sampleFieldsMode.addEventListener("click", () => showSampleMode("fields"));
+ui.sampleJsonMode.addEventListener("click", () => showSampleMode("json"));
+for (const [field, control] of [["title", ui.sampleTitle], ["description", ui.sampleDescription]]) {
+  control.addEventListener("input", () => {
+    const sample = readSampleNote();
+    if (!sample) return;
+    sample.note[field] = control.value;
+    ui.sample.value = JSON.stringify(sample.payload, null, 2);
+    markTestStale();
+  });
+}
 ui.sample.addEventListener("input", markTestStale);
 byId("reset-sample").addEventListener("click", () => {
   if (ui.sample.value !== exampleInput(draft.triggerType)) markTestStale();
   ui.sample.value = exampleInput(draft.triggerType);
+  showSampleMode(ui.sampleFields.hidden ? "json" : "fields");
 });
 byId("save-workflow").addEventListener("click", saveWorkflow);
 byId("run-workflow").addEventListener("click", () => {

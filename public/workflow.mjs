@@ -26,7 +26,6 @@ export const actions = {
   formatText: {
     label: "Format text",
     icon: "Aa",
-    tone: "violet",
     fields: {
       field: { label: "Field", options: { title: "Title", description: "Description" }, initial: "title" },
       transform: {
@@ -46,7 +45,6 @@ export const actions = {
   createTask: {
     label: "Create task",
     icon: "✓",
-    tone: "mint",
     fields: {
       priority: { label: "Priority", options: priorities, initial: "normal" },
     },
@@ -66,7 +64,6 @@ export const actions = {
   notify: {
     label: "Show notification",
     icon: "◆",
-    tone: "amber",
     fields: {
       message: { label: "Message", initial: "Workflow completed." },
     },

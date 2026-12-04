@@ -34,9 +34,12 @@
 
     <main class="workspace">
       <header class="workspace-header">
-        <div class="workspace-title">
-          <h1 id="workflow-title">Note to task</h1>
-          <span class="status-badge" id="save-status" role="status">Draft</span>
+        <div class="workspace-heading">
+          <div class="workspace-title">
+            <h1 id="workflow-title">Note to task</h1>
+            <span class="status-badge" id="save-status" role="status">Draft</span>
+          </div>
+          <p class="workspace-description" id="workflow-summary" hidden></p>
         </div>
         <div class="header-actions">
           <button type="button" class="button" id="save-workflow">Save workflow</button>
@@ -70,35 +73,55 @@
               <div class="section-heading">
                 <h2 id="steps-heading">Workflow steps</h2>
               </div>
-              <ol class="step-list">
-                <li class="step-card trigger-card">
-                  <div class="step-header">
-                    <span class="step-icon tone-blue" aria-hidden="true">1</span>
-                    <div class="trigger-field field">
-                      <label for="trigger-type">Starts with</label>
-                      <select id="trigger-type"></select>
+              <div class="step-sequence">
+                <ol class="step-list">
+                  <li class="step-card trigger-card">
+                    <div class="step-header">
+                      <span class="step-icon" aria-hidden="true">1</span>
+                      <div class="trigger-field field">
+                        <label for="trigger-type">Starts with</label>
+                        <select id="trigger-type"></select>
+                      </div>
                     </div>
-                  </div>
-                </li>
-              </ol>
-              <ol class="step-list" id="action-list" start="2" aria-label="Workflow actions"></ol>
-              <details class="add-action" id="add-action">
-                <summary><span class="button-icon" aria-hidden="true">+</span> Add action</summary>
-                <div class="action-options" id="action-options"></div>
-              </details>
+                  </li>
+                </ol>
+                <ol class="step-list" id="action-list" start="2" aria-label="Workflow actions"></ol>
+                <details class="add-action" id="add-action">
+                  <summary><span class="button-icon" aria-hidden="true">+</span> Add action</summary>
+                  <div class="action-options" id="action-options"></div>
+                </details>
+              </div>
             </section>
           </div>
 
           <div class="test-column">
             <section class="panel sample-panel" aria-labelledby="sample-heading">
               <div class="section-heading">
-                <h2 id="sample-heading"><label for="sample-input">Sample input</label></h2>
-                <button type="button" class="text-button" id="reset-sample">Reset sample</button>
+                <h2 id="sample-heading">Sample input</h2>
+                <div class="sample-mode" role="group" aria-label="Sample input editor">
+                  <button type="button" id="sample-fields-mode" aria-pressed="true" aria-controls="sample-fields">Fields</button>
+                  <button type="button" id="sample-json-mode" aria-pressed="false" aria-controls="sample-json">JSON</button>
+                </div>
               </div>
-              <p class="sample-hint" id="sample-hint"></p>
-              <div class="editor">
-                <div class="editor-label" aria-hidden="true">JSON</div>
-                <textarea id="sample-input" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="sample-hint"></textarea>
+              <div class="sample-fields" id="sample-fields">
+                <div class="field">
+                  <label for="sample-title">Title</label>
+                  <input id="sample-title" type="text" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="sample-description">Description <span class="optional-label">Optional</span></label>
+                  <textarea id="sample-description" rows="2"></textarea>
+                </div>
+              </div>
+              <div class="sample-json" id="sample-json" hidden>
+                <p class="sample-hint" id="sample-hint"></p>
+                <div class="editor">
+                  <textarea id="sample-input" rows="6" aria-label="Sample input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="sample-hint"></textarea>
+                </div>
+                <p class="sample-feedback" id="sample-feedback" role="status" hidden></p>
+              </div>
+              <div class="sample-footer">
+                <button type="button" class="text-button" id="reset-sample">Reset sample</button>
               </div>
             </section>
 
