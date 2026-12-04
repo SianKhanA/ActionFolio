@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build and test workflows with FlowState.">
+  <title>FlowState — Workflow Builder</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>FlowState</span>
+        </div>
+        <button type="button" class="button button-new" id="new-workflow">
+          <span class="button-icon" aria-hidden="true">+</span> New workflow
+        </button>
+      </div>
+
+      <nav class="workflow-nav" aria-labelledby="workflows-heading">
+        <h2 id="workflows-heading">Workflows</h2>
+        <ul id="workflow-list"></ul>
+        <button type="button" class="text-button example-button" id="load-example">
+          <span aria-hidden="true">↻</span> Load example
+        </button>
+      </nav>
+
+      <p class="storage-note">Workflows are saved in this browser.</p>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header">
+        <div class="workspace-title">
+          <h1 id="workflow-title">Note to task</h1>
+          <span class="status-badge" id="save-status" role="status">Draft</span>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="button" id="save-workflow">Save workflow</button>
+          <button type="button" class="button button-primary" id="run-workflow">
+            <span class="play-icon" aria-hidden="true"></span> Test run
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace-body">
+        <p class="form-error" id="save-error" role="alert" hidden></p>
+
+        <div class="workspace-grid">
+          <div class="builder">
+            <details class="panel details-panel" id="workflow-details">
+              <summary>Workflow details</summary>
+              <div class="details-fields">
+                <div class="field">
+                  <label for="workflow-name">Name</label>
+                  <input id="workflow-name" type="text" placeholder="e.g. Note to task" autocomplete="off" required>
+                </div>
+                <div class="field">
+                  <label for="workflow-description">Description</label>
+                  <textarea id="workflow-description" rows="2" placeholder="What should this workflow do?"></textarea>
+                </div>
+                <button type="button" class="text-button danger-text" id="delete-workflow" hidden>Delete workflow</button>
+              </div>
+            </details>
+
+            <section class="steps-section" aria-labelledby="steps-heading">
+              <div class="section-heading">
+                <h2 id="steps-heading">Workflow steps</h2>
+              </div>
+              <ol class="step-list">
+                <li class="step-card trigger-card">
+                  <div class="step-header">
+                    <span class="step-icon tone-blue" aria-hidden="true">1</span>
+                    <div class="trigger-field field">
+                      <label for="trigger-type">Starts with</label>
+                      <select id="trigger-type"></select>
+                    </div>
+                  </div>
+                </li>
+              </ol>
+              <ol class="step-list" id="action-list" start="2" aria-label="Workflow actions"></ol>
+              <details class="add-action" id="add-action">
+                <summary><span class="button-icon" aria-hidden="true">+</span> Add action</summary>
+                <div class="action-options" id="action-options"></div>
+              </details>
+            </section>
+          </div>
+
+          <div class="test-column">
+            <section class="panel sample-panel" aria-labelledby="sample-heading">
+              <div class="section-heading">
+                <h2 id="sample-heading"><label for="sample-input">Sample input</label></h2>
+                <button type="button" class="text-button" id="reset-sample">Reset sample</button>
+              </div>
+              <p class="sample-hint" id="sample-hint"></p>
+              <div class="editor">
+                <div class="editor-label" aria-hidden="true">JSON</div>
+                <textarea id="sample-input" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="sample-hint"></textarea>
+              </div>
+            </section>
+
+            <section class="panel log-panel" aria-labelledby="log-heading">
+              <div class="section-heading">
+                <h2 id="log-heading" tabindex="-1">Test results</h2>
+                <span class="status-badge" id="run-status" hidden></span>
+              </div>
+              <div class="log-empty" id="log-empty">
+                <p>Run a test to see what each step receives and returns.</p>
+              </div>
+              <p class="run-summary" id="run-summary" role="status"></p>
+              <p class="run-summary" id="run-stale" hidden>Run again to test your changes.</p>
+              <ol class="log-list" id="log-list"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="workflow-dialog" id="switch-dialog" aria-labelledby="switch-title" aria-describedby="switch-message">
+    <div class="dialog-heading">
+      <span class="warning-marker" aria-hidden="true">!</span>
+      <h2 id="switch-title">Unsaved changes</h2>
+    </div>
+    <p id="switch-message"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" class="button" value="keep" autofocus>Keep editing</button>
+      <button type="submit" class="button danger-text" value="discard">Discard changes</button>
+      <button type="submit" class="button button-primary" value="save">Save and continue</button>
+    </form>
+  </dialog>
+
+  <dialog class="workflow-dialog" id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-message">
+    <div class="dialog-heading">
+      <span class="warning-marker" aria-hidden="true">!</span>
+      <h2 id="delete-title">Delete workflow?</h2>
+    </div>
+    <p id="delete-message"></p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" class="button" value="cancel" autofocus>Cancel</button>
+      <button type="submit" class="button button-danger" value="delete">Delete workflow</button>
+    </form>
+  </dialog>
+
+  <template id="action-template">
+    <li class="step-card action-card">
+      <div class="step-header">
+        <span class="step-icon" aria-hidden="true"></span>
+        <h3 class="step-title"></h3>
+        <div class="step-controls">
+          <button type="button" class="icon-button" data-action="up" title="Move up">↑</button>
+          <button type="button" class="icon-button" data-action="down" title="Move down">↓</button>
+          <button type="button" class="icon-button remove-step" data-action="remove" title="Remove action">×</button>
+        </div>
+      </div>
+      <div class="action-fields"></div>
+    </li>
+  </template>
+
+  <template id="log-template">
+    <li class="log-item">
+      <details>
+        <summary class="log-line">
+          <span class="log-copy">
+            <strong class="log-title"></strong>
+            <span class="log-message"></span>
+          </span>
+          <span class="log-badge">
+            <span class="log-icon" aria-hidden="true"></span>
+            <span class="log-state"></span>
+          </span>
+        </summary>
+        <div class="log-payloads">
+          <div>
+            <h3>Input</h3>
+            <pre class="log-output" data-payload="input"></pre>
+            <p class="payload-empty" data-empty="input">This step received no input.</p>
+          </div>
+          <div>
+            <h3>Output</h3>
+            <pre class="log-output" data-payload="output"></pre>
+            <p class="payload-empty" data-empty="output">This step produced no output.</p>
+          </div>
+        </div>
+      </details>
+    </li>
+  </template>
+</body>
+</html>
