@@ -18,6 +18,10 @@ Run the workflow engine tests with Node.js 22 or later.
 node --test
 ```
 
+## Deploy on Vercel
+
+Import [SianKhanA/FlowState](https://github.com/SianKhanA/FlowState) from GitHub in Vercel. Use the repository root and `main` as the production branch. The checked-in `vercel.json` serves `public/` as a static site. It skips dependency installation and builds and requires no environment variables.
+
 ## One-minute demo
 
 1. Open FlowState or select **Load example**. The **Note to task** workflow has a manual trigger and three actions, **Format text**, **Create task**, and **Show notification**.
