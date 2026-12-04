@@ -24,9 +24,13 @@
       <nav class="workflow-nav" aria-labelledby="workflows-heading">
         <h2 id="workflows-heading">Workflows</h2>
         <ul id="workflow-list"></ul>
-        <button type="button" class="text-button load-draft-button" id="load-draft">
-          <span aria-hidden="true">↻</span> Load draft
-        </button>
+        <div class="workflow-tools">
+          <button type="button" class="text-button load-draft-button" id="load-draft">
+            <span aria-hidden="true">↻</span> Load draft
+          </button>
+          <button type="button" class="text-button import-button" id="import-workflow">Import JSON</button>
+          <input type="file" id="workflow-file" accept=".json,application/json" aria-label="Workflow JSON file" hidden>
+        </div>
       </nav>
 
       <p class="storage-note">Workflows are saved in this browser.</p>
@@ -74,6 +78,7 @@
             <section class="steps-section" aria-labelledby="steps-heading">
               <div class="section-heading">
                 <h2 id="steps-heading">Workflow steps</h2>
+                <button type="button" class="text-button" id="export-workflow">Export JSON</button>
               </div>
               <div class="step-sequence">
                 <ol class="step-list">

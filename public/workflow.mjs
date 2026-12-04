@@ -103,6 +103,55 @@ export function actionError(step) {
   return "";
 }
 
+const workflowFileVersion = 1;
+
+function actionDefinition({ actionType, config }) {
+  return {
+    actionType,
+    config: Object.fromEntries(Object.keys(actions[actionType].fields).map((key) => [key, config[key]])),
+  };
+}
+
+export function exportWorkflowJson({ name, description, triggerType, steps }) {
+  return JSON.stringify({
+    version: workflowFileVersion,
+    name,
+    description,
+    triggerType,
+    steps: steps.map(actionDefinition),
+  }, null, 2);
+}
+
+export function importWorkflowJson(source) {
+  let definition;
+  try {
+    definition = JSON.parse(source);
+  } catch {
+    throw new Error("The workflow file does not contain valid JSON.");
+  }
+
+  if (definition?.version !== workflowFileVersion) {
+    throw new Error("Use an ActionFolio workflow file with version 1.");
+  }
+
+  const { name, description = "", triggerType, steps } = definition;
+  if (typeof name !== "string" || !name.trim()) throw new Error("The workflow file needs a name.");
+  if (typeof description !== "string") throw new Error("Use text for the workflow description.");
+  if (typeof triggerType !== "string" || !Object.hasOwn(triggers, triggerType)) {
+    throw new Error("The workflow file needs a supported trigger.");
+  }
+  if (!Array.isArray(steps) || steps.length === 0) {
+    throw new Error("The workflow file needs at least one action.");
+  }
+
+  const importedSteps = steps.map((step, index) => {
+    const error = typeof step?.actionType === "string" ? actionError(step) : "Choose a supported action.";
+    if (error) throw new Error(`Check action ${index + 1}. ${error}`);
+    return { id: crypto.randomUUID(), ...actionDefinition(step) };
+  });
+  return { id: crypto.randomUUID(), name: name.trim(), description, triggerType, steps: importedSteps };
+}
+
 function requireText(data, field) {
   if (typeof data[field] !== "string" || !data[field].trim()) {
     throw new Error(`Provide a non-empty text value for "${field}" in the sample input.`);

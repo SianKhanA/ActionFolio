@@ -1,4 +1,4 @@
-import { actionError, actions, createStep, exampleInput, runWorkflow, triggers } from "./workflow.mjs";
+import { actionError, actions, createStep, exampleInput, exportWorkflowJson, importWorkflowJson, runWorkflow, triggers } from "./workflow.mjs";
 
 const storageKey = "flowstate.workflows.v1";
 const starterId = "note-to-task-draft";
@@ -10,6 +10,8 @@ const ui = {
   description: byId("workflow-description"),
   details: byId("workflow-details"),
   list: byId("workflow-list"),
+  importButton: byId("import-workflow"),
+  workflowFile: byId("workflow-file"),
   saveStatus: byId("save-status"),
   saveError: byId("save-error"),
   switchDialog: byId("switch-dialog"),
@@ -330,29 +332,35 @@ function openWorkflow(workflow) {
   renderRun(null);
 }
 
-function saveWorkflow() {
+function validatedDraft(operation) {
   const name = draft.name.trim();
   if (!name) {
     ui.details.open = true;
     ui.name.setAttribute("aria-invalid", "true");
-    setSaveError("Enter a name before saving the workflow.");
+    setSaveError(`Enter a name before ${operation} the workflow.`);
     ui.name.focus();
-    return false;
+    return null;
   }
   if (draft.steps.length === 0) {
-    setSaveError("Add at least one action before saving the workflow.");
+    setSaveError(`Add at least one action before ${operation} the workflow.`);
     ui.actionMenu.querySelector("summary").focus();
-    return false;
+    return null;
   }
   for (const [index, step] of draft.steps.entries()) {
     const error = actionError(step);
     if (!error) continue;
     setSaveError(`Action ${index + 1}: ${error}`);
     byId(`step-${step.id}`).querySelector(".action-fields :is(input, select)").focus();
-    return false;
+    return null;
   }
 
-  const updated = { ...structuredClone(draft), name };
+  return { ...structuredClone(draft), name };
+}
+
+function saveWorkflow() {
+  const updated = validatedDraft("saving");
+  if (!updated) return false;
+
   try {
     const workflows = [updated, ...readWorkflows().filter((workflow) => workflow.id !== draft.id)];
     localStorage.setItem(storageKey, JSON.stringify(workflows));
@@ -362,13 +370,54 @@ function saveWorkflow() {
     return false;
   }
 
-  draft.name = name;
-  ui.name.value = name;
+  draft.name = updated.name;
+  ui.name.value = updated.name;
   initialDraft = JSON.stringify(draft);
   renderWorkflowList();
   setSaveError("");
   updateHeader();
   return true;
+}
+
+function downloadWorkflow() {
+  const workflow = validatedDraft("exporting");
+  if (!workflow) return;
+
+  const file = new Blob([exportWorkflowJson(workflow)], { type: "application/json" });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  const filename = workflow.name.toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, "-").replace(/^-|-$/g, "");
+  link.href = url;
+  link.download = `${filename || "workflow"}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setSaveError("");
+}
+
+async function openWorkflowFile() {
+  const file = ui.workflowFile.files[0];
+  ui.workflowFile.value = "";
+  if (!file) return;
+
+  ui.importButton.disabled = true;
+  let workflow;
+  try {
+    workflow = importWorkflowJson(await file.text());
+  } catch (error) {
+    setSaveError(error.message);
+    ui.saveError.scrollIntoView({ block: "center" });
+    return;
+  } finally {
+    ui.importButton.disabled = false;
+  }
+
+  requestSwitch(() => {
+    openWorkflow(workflow);
+    ui.details.open = true;
+    ui.name.focus();
+  });
 }
 
 function deleteWorkflow() {
@@ -494,6 +543,9 @@ byId("load-draft").addEventListener("click", () => {
 });
 ui.deleteButton.addEventListener("click", deleteWorkflow);
 ui.deleteDialog.addEventListener("close", removeSavedWorkflow);
+ui.importButton.addEventListener("click", () => ui.workflowFile.click());
+ui.workflowFile.addEventListener("change", openWorkflowFile);
+byId("export-workflow").addEventListener("click", downloadWorkflow);
 ui.sampleFieldsMode.addEventListener("click", () => showSampleMode("fields"));
 ui.sampleJsonMode.addEventListener("click", () => showSampleMode("json"));
 for (const [field, control] of [["title", ui.sampleTitle], ["description", ui.sampleDescription]]) {
