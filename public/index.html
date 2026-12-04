@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build and test workflows with FlowState.">
+  <title>FlowState — Workflow Builder</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>FlowState</span>
+        </div>
+        <button type="button" class="button button-new" id="new-workflow">
+          <span class="button-icon" aria-hidden="true">+</span> New workflow
+        </button>
+      </div>
+
+      <nav class="workflow-nav" aria-labelledby="workflows-heading">
+        <h2 id="workflows-heading">Workflows</h2>
+        <ul id="workflow-list"></ul>
+        <button type="button" class="text-button example-button" id="load-example">
+          <span aria-hidden="true">↻</span> Load example
+        </button>
+      </nav>
+
+      <p class="storage-note">Workflows are saved in this browser.</p>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header">
+        <div class="workspace-title">
+          <h1 id="workflow-title">Note to task</h1>
+          <span class="status-badge" id="save-status" role="status">Draft</span>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="button" id="save-workflow">Save workflow</button>
+          <button type="button" class="button button-primary" id="run-workflow">
+            <span class="play-icon" aria-hidden="true"></span> Run workflow
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace-body">
+        <p class="form-error" id="save-error" role="alert" hidden></p>
+
+        <div class="workspace-grid">
+          <div class="builder">
+            <section class="panel details-panel" aria-labelledby="details-heading">
+              <h2 id="details-heading">Workflow details</h2>
+              <div class="field">
+                <label for="workflow-name">Name</label>
+                <input id="workflow-name" type="text" placeholder="e.g. Note to task" autocomplete="off" required>
+              </div>
+              <div class="field">
+                <label for="workflow-description">Description</label>
+                <textarea id="workflow-description" rows="2" placeholder="What should this workflow do?"></textarea>
+              </div>
+            </section>
+
+            <section class="steps-section" aria-labelledby="steps-heading">
+              <div class="section-heading">
+                <h2 id="steps-heading">Workflow steps</h2>
+                <span class="count-label" id="step-count"></span>
+              </div>
+              <ol class="step-list">
+                <li class="step-card trigger-card">
+                  <div class="step-header">
+                    <span class="step-icon tone-blue" aria-hidden="true">↯</span>
+                    <div class="trigger-field field">
+                      <label for="trigger-type">Trigger</label>
+                      <select id="trigger-type"></select>
+                    </div>
+                  </div>
+                </li>
+              </ol>
+              <ol class="step-list" id="action-list" start="2" aria-label="Workflow actions"></ol>
+              <details class="add-action" id="add-action">
+                <summary><span class="button-icon" aria-hidden="true">+</span> Add action</summary>
+                <div class="action-options" id="action-options"></div>
+              </details>
+            </section>
+          </div>
+
+          <div class="test-column">
+            <section class="panel sample-panel" aria-labelledby="sample-heading">
+              <div class="section-heading">
+                <h2 id="sample-heading"><label for="sample-input">Sample input</label></h2>
+                <button type="button" class="text-button" id="reset-sample">Reset sample</button>
+              </div>
+              <p class="sample-hint" id="sample-hint"></p>
+              <div class="editor">
+                <div class="editor-label" aria-hidden="true">JSON</div>
+                <textarea id="sample-input" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="sample-hint"></textarea>
+              </div>
+            </section>
+
+            <section class="panel log-panel" aria-labelledby="log-heading">
+              <div class="section-heading">
+                <h2 id="log-heading" tabindex="-1">Execution log</h2>
+                <span class="status-badge" id="run-status" hidden></span>
+              </div>
+              <div class="log-empty" id="log-empty">
+                <span class="empty-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+                <strong>No runs yet</strong>
+                <p>Run the workflow to inspect the result of each step.</p>
+              </div>
+              <p class="run-summary" id="run-summary" role="status"></p>
+              <ol class="log-list" id="log-list"></ol>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <template id="action-template">
+    <li class="step-card action-card">
+      <div class="step-header">
+        <span class="step-icon" aria-hidden="true"></span>
+        <h3 class="step-title"></h3>
+        <div class="step-controls">
+          <button type="button" class="icon-button" data-action="up" title="Move up">↑</button>
+          <button type="button" class="icon-button" data-action="down" title="Move down">↓</button>
+          <button type="button" class="icon-button remove-step" data-action="remove" title="Remove action">×</button>
+        </div>
+      </div>
+      <div class="action-fields"></div>
+    </li>
+  </template>
+
+  <template id="log-template">
+    <li class="log-item">
+      <div class="log-line">
+        <span class="log-icon" aria-hidden="true"></span>
+        <span class="log-copy">
+          <strong class="log-title"></strong>
+          <span class="sr-only log-state"></span>
+          <span class="log-message"></span>
+        </span>
+      </div>
+    </li>
+  </template>
+</body>
+</html>
